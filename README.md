@@ -1,64 +1,64 @@
-# 8INF957 — Orchestrateur de génération de code IA guidé par les principes de la POO
+# 8INF957 — AI Code Generation Orchestrator Guided by OOP Principles
 
-![Cours](https://img.shields.io/badge/Cours-8INF957_POO_Avancée-1E3A8A?style=for-the-badge)
+![Course](https://img.shields.io/badge/Course-8INF957_Advanced_OOP-1E3A8A?style=for-the-badge)
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Analyse](https://img.shields.io/badge/Analyse-Pylint_%7C_Radon-2EA44F?style=for-the-badge)
+![Analysis](https://img.shields.io/badge/Analysis-Pylint_%7C_Radon-2EA44F?style=for-the-badge)
 ![Tests](https://img.shields.io/badge/Tests-Pytest-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
 
-Projet réalisé dans le cadre du cours **8INF957 — Programmation objet avancée**
+Project carried out as part of the course **8INF957 — Advanced Object-Oriented Programming**
 
-## Description du projet
+## Project Description
 
-Les grands modèles de langage (LLM) génèrent rapidement du code fonctionnel, mais négligent fréquemment les bonnes pratiques d'architecture logicielle : fort couplage, classes monolithiques (*God Classes*), cascades conditionnelles (`if/elif/else`) et violation des principes SOLID.
+Large Language Models (LLMs) quickly generate functional code, but frequently neglect software architecture best practices: tight coupling, monolithic classes (*God Classes*), conditional cascades (`if/elif/else`), and violations of SOLID principles.
 
-Ce projet propose un outil d'orchestration en Python qui encadre la génération de code par l'IA grâce à une boucle de rétroaction automatisée combinant :
-1. **Analyse statique (`Pylint`, `Radon`, `AST`) :** Évalue la qualité structurelle du code au repos (note globale, complexité cyclomatique, indice de maintenabilité, nombre de classes et utilisation d'interfaces).
-2. **Analyse dynamique (`Pytest`, `time`) :** Vérifie en exécutant le code généré qu'il respecte toujours les règles métier et fonctionne sans erreur après chaque refactorisation.
-3. **Refactorisation itérative guidée :** Injecte automatiquement les défauts architecturaux détectés dans un nouveau prompt pour contraindre l'IA à restructurer son code à l'aide de patrons de conception et de l'Inversion de Contrôle (IoC).
+This project provides a Python orchestration tool that guides AI code generation through an automated feedback loop combining:
+1. **Static analysis (`Pylint`, `Radon`, `AST`):** Evaluates the structural quality of the code at rest (overall score, cyclomatic complexity, maintainability index, number of classes, and use of interfaces).
+2. **Dynamic analysis (`Pytest`, `time`):** Verifies by executing the generated code that it still complies with business rules and runs without errors after each refactoring.
+3. **Guided iterative refactoring:** Automatically injects the detected architectural flaws into a new prompt to force the AI to restructure its code using design patterns and Inversion of Control (IoC).
 
-## Prérequis et Installation
+## Prerequisites and Installation
 
-### 1. Prérequis
-* **Python 3.10** ou supérieur
-* Une clé API gratuite **Groq** (disponible sur [console.groq.com](https://console.groq.com)) ou **Ollama** installé localement pour une exécution hors-ligne.
+### 1. Prerequisites
+- Python 3.10+
+- A API key (available at [console.groq.com](https://console.groq.com)).
 
-### 2. Cloner le dépôt
+### 2. Clone the repository
 ```bash
 git clone https://github.com/Craftsman0001/IA-POO-code-orchestrator.git
 ```
 
-### 3. Installer les librairies requises
+### 3. Install required libraries
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Configurer les variables d'environnement
-Créez un fichier `.env` à la racine du projet et renseignez votre clé API :
+### 4. Configure environment variables
+Create a `.env` file at the root of the project and enter your API key:
 ```env
-API_KEY=votre_cle_api_ici
+API_KEY=your_api_key_here
 ```
 
 ---
 
-## Exécution du projet
+## Running the Project
 
-Lancez le pipeline complet depuis la racine du projet :
+Run the full pipeline from the project root:
 ```bash
 python main.py
 ```
 
-## Métriques évaluées
+## Evaluated Metrics
 
-| Outil | Type d'analyse | Métriques extraites |
+| Tool | Analysis Type | Extracted Metrics |
 | :--- | :--- | :--- |
-| **Pylint** | Statique | Note globale sur 10, détection des *Code Smells* et violations de conventions |
-| **Radon** | Statique | Complexité cyclomatique maximale (McCabe) et indice de maintenabilité (/100) |
-| **AST (natif)** | Statique | Nombre de classes, taille des classes et présence de classes abstraites (`ABC`) |
-| **Pytest** | Dynamique | Taux de réussite des tests unitaires (%) et temps d'exécution (ms) |
+| **Pylint** | Static | Overall score out of 10, detection of *Code Smells*, and convention violations |
+| **Radon** | Static | Maximum cyclomatic complexity (McCabe) and maintainability index (/100) |
+| **AST (native)** | Static | Number of classes, class sizes, and presence of abstract classes (`ABC`) |
+| **Pytest** | Dynamic | Unit test pass rate (%) and execution time (ms) |
 
 ---
 
-## Équipe
+## Team
 
 - Dylan MARTY
 
