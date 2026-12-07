@@ -1,5 +1,10 @@
 # 8INF957 — Orchestrateur de génération de code IA guidé par les principes de la POO
 
+![Cours](https://img.shields.io/badge/Cours-8INF957_POO_Avancée-1E3A8A?style=for-the-badge)
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Analyse](https://img.shields.io/badge/Analyse-Pylint_%7C_Radon-2EA44F?style=for-the-badge)
+![Tests](https://img.shields.io/badge/Tests-Pytest-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
+
 Projet réalisé dans le cadre du cours **8INF957 — Programmation objet avancée**
 
 ## Description du projet
