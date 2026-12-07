@@ -1,12 +1,12 @@
-# Connexion aux modèles d'IA et configuration
-groq           # API pour Llama 3
-python-dotenv  # Lecture des clés API dans le fichier .env
-requests       # Requêtes HTTP (pour Ollama en local)
+# AI model connection and configuration
+groq           # API for Llama 3
+python-dotenv  # Reading API keys from the .env file
+requests       # HTTP requests (for local Ollama)
 
-# Analyseurs statiques et dynamiques
-pylint         # Qualité du code et respect des normes POO
-radon          # Complexité cyclomatique et maintenabilité
-pytest         # Tests unitaires automatisés
+# Static and dynamic analyzers
+pylint         # Code quality and OOP standards compliance
+radon          # Cyclomatic complexity and maintainability
+pytest         # Automated unit tests
 
-# Visualisation des résultats
-matplotlib     # Génération des courbes d'évolution
+# Results visualization
+matplotlib     # Generating evolution curves
