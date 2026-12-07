@@ -1,0 +1,13 @@
+Écris un programme Python orienté objet pour gérer le calcul du prix total d'une commande e-commerce.
+
+Règles métier à implémenter :
+1. Types de clients : "standard" (0 % de remise), "premium" (10 % de remise), "entreprise" (15 % de remise).
+2. Modes de livraison : "standard" (5 $ si commande < 50 $, sinon gratuit), "express" (15 $), "point_relais" (3 $).
+3. Taxes : 15 % appliquées sur le montant après remise (avant frais de livraison).
+4. Modes de paiement : "carte", "paypal", "virement" (doit retourner un message de confirmation incluant le mode utilisé et le montant final arrondi à 2 décimales).
+
+Contraintes techniques obligatoires :
+- Le code doit contenir une classe nommée exactement `GestionnaireCommande`.
+- Cette classe doit avoir une méthode `calculer_total(self, montant_brut: float, type_client: str, mode_livraison: str) -> float`.
+- Cette classe doit avoir une méthode `traiter_paiement(self, montant_brut: float, type_client: str, mode_livraison: str, mode_paiement: str) -> str`.
+- Réponds uniquement avec du code Python valide et exécutable, sans texte d'explication autour.
