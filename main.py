@@ -22,7 +22,44 @@ def main():
     6. Save `results_history` to `outputs/results.json` (`json.dump(..., indent=4)`).
     7. Call `generate_charts("outputs/results.json")`.
     """
-    pass
+    os.makedirs("outputs", exist_ok=True)
+
+    ai = GroqClient(model="llama-3.3-70b-versatile")
+
+    with open("cas_etude/prompt_init.txt", "r", encoding="utf-8") as f:
+        initial_prompt = f.read()
+
+    results_history = []
+    num_iterations = 5
+    current_code = ""
+    latest_report = {}
+
+    for i in range(num_iterations):
+        if i == 0:
+            prompt = initial_prompt
+        else:
+            prompt = build_refactoring_prompt(current_code, latest_report)
+
+        current_code = ai.generate_code(prompt)
+
+        with open(f"outputs/code_v{i}.py", "w", encoding="utf-8") as f:
+            f.write(current_code)
+
+        latest_report = analyze_code(f"outputs/code_v{i}.py")
+        latest_report["iteration"] = i
+        results_history.append(latest_report)
+
+        if latest_report["tests_passed"]:
+            tests = "PASS"
+        else:
+            tests = "FAIL"
+        print(f"Iteration {i} | Pylint: {latest_report['pylint_score']}/10 | "
+              f"Complexity: {latest_report['max_complexity']} | Tests: {tests}")
+
+    with open("outputs/results.json", "w", encoding="utf-8") as f:
+        json.dump(results_history, f, indent=4)
+
+    generate_charts("outputs/results.json")
 
 
 if __name__ == "__main__":
