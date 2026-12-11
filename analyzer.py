@@ -27,7 +27,7 @@ def analyze_code(code_path: str, tests_path: str = "case_study/test_suite.py") -
     start_time = time.perf_counter()
     try:
         test_result = subprocess.run(
-            [sys.executable, "-m", "pytest", tests_path],
+            [sys.executable, "-m", "pytest", tests_path, "-x", "--tb=short", "-q"],
             env=env,
             capture_output=True,
             text=True,
@@ -37,6 +37,8 @@ def analyze_code(code_path: str, tests_path: str = "case_study/test_suite.py") -
             details = "\n".join(
                 part for part in (test_result.stdout, test_result.stderr) if part
             )
+            if len(details) > 1500:
+                details = details[:1500] + "\n... [pytest output truncated]"
             detected_issues.append(
                 "Pytest failed:\n" + details
                 if details

@@ -27,11 +27,15 @@ def main():
         else:
             prompt = build_refactoring_prompt(current_code, latest_report)
 
-        current_code = ai.generate_code(prompt)
+        generated = ai.generate_code(prompt)
         quota = ai.get_quota_status()
 
         with open(f"outputs/code_v{i}.py", "w", encoding="utf-8") as f:
-            f.write(current_code)
+            f.write(generated)
+
+        latest_report = analyze_code(f"outputs/code_v{i}.py")
+        if latest_report["tests_passed"]:
+            current_code = generated
 
         latest_report = analyze_code(f"outputs/code_v{i}.py")
         latest_report["iteration"] = i
@@ -43,11 +47,12 @@ def main():
             tests = "FAIL"
         print(
             f"Iteration {i} | Pylint: {latest_report['pylint_score']}/10 | "
-            f"Complexity: {latest_report['max_complexity']} | Tests: {tests} | "
+            f"Complexity: {latest_report['max_complexity']} | "
+            f"MI: {latest_report['maintainability_index']}/100 | Tests: {tests} | "
             f"Tokens used: {quota['used_tokens']} (Remaining/min: {quota['remaining_tokens_min']})"
         )
         if i < num_iterations - 1:
-            time.sleep(15)
+            time.sleep(60)
 
     with open("outputs/results.json", "w", encoding="utf-8") as f:
         json.dump(results_history, f, indent=4)

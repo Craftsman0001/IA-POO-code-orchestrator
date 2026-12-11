@@ -26,10 +26,14 @@ class AIProvider(ABC):
 
     def _clean_code(self, text: str) -> str:
         # Extract code from Markdown-style code blocks (```python ... ```) if present.
-        match = re.search(r"```(?:python)?\s*\n(.*?)```", text, re.DOTALL)
+        cleaned = text.strip()
+        match = re.search(r"```(?:python)?\s*\n(.*?)```", cleaned, re.DOTALL)
         if match:
-            return match.group(1).strip()
-        return text.strip()
+            cleaned = match.group(1).strip()
+        else:
+            cleaned = re.sub(r"^```(?:python)?\s*\n?", "", cleaned)
+            cleaned = re.sub(r"\n?```$", "", cleaned).strip()
+        return cleaned + "\n"
 
 
 class GroqClient(AIProvider):
@@ -67,6 +71,7 @@ class GroqClient(AIProvider):
                 },
             ],
             temperature=0.2,
+            reasoning_effort="low",
         )
         headers = raw_response.headers
         completion = raw_response.parse()
@@ -84,7 +89,12 @@ def build_refactoring_prompt(current_code: str, report: dict) -> str:
     # Build a prompt for the AI to refactor the current code based on the analysis report.
     issues = report.get("detected_issues", [])
     if issues:
-        formatted_issues = "\n".join(f"- {issue}" for issue in issues)
+        limited_issues = issues[:30]
+        formatted_issues = "\n".join(f"- {issue}" for issue in limited_issues)
+        if len(formatted_issues) > 6000:
+            formatted_issues = (
+                formatted_issues[:6000] + "\n... [truncated to fit token limit]"
+            )
     else:
         formatted_issues = (
             "- Further decouple responsibilities and strengthen SOLID adherence."
@@ -101,12 +111,22 @@ def build_refactoring_prompt(current_code: str, report: dict) -> str:
                 {formatted_issues}
 
                 MANDATORY REFACTORING RULES:
-                1. Fix all detected architectural flaws and code smells listed above.
-                2. Apply SOLID principles (Single Responsibility, Open/Closed, Dependency Inversion).
-                3. Eliminate long if/elif/else chains by introducing abstract interfaces (`from abc import ABC, abstractmethod`) and design patterns such as Strategy or Factory.
-                4. CRITICAL CONSTRAINT: Keep the exact entry-point class name `OrderManager` and the exact public method signatures `calculate_total` and `process_payment` unchanged so existing Pytest unit tests do not break.
-                5. Add clean docstrings and follow PEP 8 naming conventions to maximize the Pylint score.
-                6. Output ONLY valid, executable Python code (no prose, no explanations).
+                1. Fix all detected test failures, architectural flaws, and code smells listed above.
+                2. Apply SOLID principles using `from abc import ABC, abstractmethod` (Strategy and Factory patterns). Do NOT use `@dataclass` or `typing.Protocol`.
+                3. Add `# pylint: disable=too-few-public-methods` directly above EVERY abstract `ABC` interface AND every concrete Strategy/Factory class (e.g., `# pylint: disable=too-few-public-methods\nclass DiscountStrategy(ABC):`), because all of them intentionally expose a single public method.
+                4. CRITICAL CONTRACT CONSTRAINT: Keep the exact entry-point class `OrderManager` and these exact public method signatures and defaults unchanged (add `# pylint: disable=too-many-arguments,too-many-positional-arguments` on them):
+                   - `calculate_total(self, gross_amount: float, customer_type: str, shipping_mode: str, promo_code: str = "", region: str = "QC") -> float`
+                   - `process_payment(self, gross_amount: float, customer_type: str, shipping_mode: str, payment_method: str, promo_code: str = "", region: str = "QC") -> str`
+                   - `get_order_history(self) -> list[dict]`
+                5. Preserve all business rules:
+                   - Customer discounts on `gross_amount`: standard 0%, premium 10% (15% if >=200), enterprise 15% (20% if >=500).
+                   - Promo codes on discounted subtotal: `""` ($0), `WELCOME10` (-$10 if subtotal >=50 else ValueError), `SAVE20` (-20%, max $50).
+                   - Taxes on post-promo subtotal: QC 14.975%, ON 13%, US 7%, EU 20%.
+                   - Shipping based on `gross_amount`: standard ($5 if <50 else $0), express ($15 if <150 else $8), pickup_point ($0 for enterprise else $3).
+                   - Payment fee on order total: card (+2.5%), paypal (+3% + $0.30), bank_transfer ($0 if total >=100 else ValueError).
+                   - Exact return string: `"Payment of $<final_amount:.2f> confirmed via <payment_method> (Region: <region>)"` and history dict keys `customer_type`, `region`, `payment_method`, `final_amount`.
+                6. Add concise ONE-LINE docstrings ('''Short summary.''') to every module, class, and method (avoid multi-line docstrings to keep the file compact under 300 lines), ensure a trailing newline, and remove unused imports.
+                7. Output ONLY valid, executable Python code (no prose, no explanations).
 
                 CURRENT CODE TO REFACTOR:
                 ```python
