@@ -1,13 +1,44 @@
-Écris un programme Python orienté objet pour gérer le calcul du prix total d'une commande e-commerce.
+Write an object-oriented Python program for an e-commerce order pricing, payment, and auditing engine.
 
-Règles métier à implémenter :
-1. Types de clients : "standard" (0 % de remise), "premium" (10 % de remise), "entreprise" (15 % de remise).
-2. Modes de livraison : "standard" (5 $ si commande < 50 $, sinon gratuit), "express" (15 $), "point_relais" (3 $).
-3. Taxes : 15 % appliquées sur le montant après remise (avant frais de livraison).
-4. Modes de paiement : "carte", "paypal", "virement" (doit retourner un message de confirmation incluant le mode utilisé et le montant final arrondi à 2 décimales).
+Business rules to implement:
+1. Customer tier & volume discounts (applied on gross_amount):
+   - "standard": 0% discount.
+   - "premium": 10% discount, plus an extra 5% (15% total) if gross_amount >= 200.0.
+   - "enterprise": 15% discount, plus an extra 5% (20% total) if gross_amount >= 500.0.
+   - Raise ValueError for any unknown customer_type.
 
-Contraintes techniques obligatoires :
-- Le code doit contenir une classe nommée exactement `GestionnaireCommande`.
-- Cette classe doit avoir une méthode `calculer_total(self, montant_brut: float, type_client: str, mode_livraison: str) -> float`.
-- Cette classe doit avoir une méthode `traiter_paiement(self, montant_brut: float, type_client: str, mode_livraison: str, mode_paiement: str) -> str`.
-- Réponds uniquement avec du code Python valide et exécutable, sans texte d'explication autour.
+2. Promo codes (applied after customer discount):
+   - "" (empty string): $0.00 discount.
+   - "WELCOME10": $10.00 flat discount, valid only if the discounted subtotal is >= $50.00 (otherwise raise ValueError).
+   - "SAVE20": 20% discount on the discounted subtotal, capped at a maximum discount of $50.00.
+   - Raise ValueError for any unknown promo_code.
+
+3. Regional taxes (applied on the subtotal after customer and promo discounts, before shipping):
+   - "QC": 14.975% tax.
+   - "ON": 13.0% tax.
+   - "US": 7.0% tax.
+   - "EU": 20.0% tax.
+   - Raise ValueError for any unknown region.
+
+4. Shipping fees (based on gross_amount and shipping_mode):
+   - "standard": $5.00 if gross_amount < 50.0, otherwise free ($0.00).
+   - "express": $15.00 if gross_amount < 150.0, otherwise $8.00.
+   - "pickup_point": $3.00, except free ($0.00) for "enterprise" customers.
+   - Raise ValueError for any unknown shipping_mode.
+
+5. Payment processing & transaction fees:
+   - First compute the order total using calculate_total(...), then apply the payment gateway fee:
+     * "card": +2.5% fee on the order total.
+     * "paypal": +3.0% fee on the order total + $0.30 fixed fee.
+     * "bank_transfer": $0.00 fee, valid only if the order total is >= $100.00 (otherwise raise ValueError).
+     * Raise ValueError for any unknown payment_method.
+   - Record every successful payment as a dictionary {"customer_type": ..., "region": ..., "payment_method": ..., "final_amount": round(final_amount, 2)} in an internal history list.
+   - Return the exact string: "Payment of $<final_amount> confirmed via <payment_method> (Region: <region>)" where <final_amount> is formatted to 2 decimal places.
+
+Mandatory technical constraints:
+- The code must contain a class named exactly `OrderManager`.
+- `OrderManager` must expose these exact public methods:
+  * `calculate_total(self, gross_amount: float, customer_type: str, shipping_mode: str, promo_code: str = "", region: str = "QC") -> float`
+  * `process_payment(self, gross_amount: float, customer_type: str, shipping_mode: str, payment_method: str, promo_code: str = "", region: str = "QC") -> str`
+  * `get_order_history(self) -> list[dict]`
+- Respond ONLY with valid, executable Python code, with no explanations around it.

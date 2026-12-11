@@ -6,7 +6,7 @@ from radon.complexity import cc_visit
 from radon.metrics import mi_visit
 
 
-def analyze_code(code_path: str, tests_path: str = "cas_etude/test_suite.py") -> dict:
+def analyze_code(code_path: str, tests_path: str = "case_study/test_suite.py") -> dict:
     """
     Single entry point called by main.py.
     Must ALWAYS return a dictionary with the exact keys defined below.
